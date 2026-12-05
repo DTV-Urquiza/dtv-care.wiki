@@ -1,0 +1,83 @@
+# Compilación y Desarrollo
+
+Esta página explica cómo preparar el entorno local, descargar los binarios portátiles de Windows, compilar instaladores y entender el pipeline de GitHub Actions.
+
+---
+
+## 1. Requisitos previos
+
+- **Node.js 22 LTS** (o 20 LTS) y `npm`.
+- **Rust stable** (`rustup` + `cargo`, edición 2021).
+- **En Ubuntu / Debian:**
+  ```bash
+  sudo apt update
+  sudo apt install -y \
+    libwebkit2gtk-4.1-dev \
+    libappindicator3-dev \
+    librsvg2-dev \
+    patchelf \
+    build-essential \
+    curl wget file libssl-dev libgtk-3-dev libxdo-dev
+  ```
+- **En Windows 10 / 11:**
+  - Visual Studio Build Tools (carga C++).
+  - Edge WebView2 Runtime.
+  - 7-Zip (`winget install 7zip.7zip`) para extraer `smartctl.exe` durante la preparación de binarios.
+
+---
+
+## 2. Preparación de binarios portátiles (Windows)
+
+Los binarios externos no se almacenan en Git (están excluidos en `.gitignore`). Para descargar las últimas versiones oficiales de **ClamAV** (`clamscan.exe`, `freshclam.exe` + DLLs) y **`smartctl.exe`** en `src-tauri/resources/bin/`:
+
+- **En Windows (PowerShell):**
+  ```powershell
+  pwsh -ExecutionPolicy Bypass -File ./scripts/fetch-win-bins.ps1
+  ```
+  Parámetros opcionales: `-Force`, `-ClamAvVersion "1.5.5"`, `-SmartmontoolsTag "RELEASE_7_5"`.
+
+- **En Linux / macOS (Bash, útil para empaquetado o auditoría):**
+  ```bash
+  ./scripts/fetch-win-bins.sh
+  ```
+  (Requiere `curl`, `unzip` y `7z`/`7zz`.)
+
+En `src-tauri/tauri.conf.json`, la clave `bundle.resources` mapea `"resources/bin/": "bin/"`, de modo que Tauri empaqueta automáticamente todo el contenido en `$RESOURCE/bin/`.
+
+---
+
+## 3. Comandos de desarrollo y verificación
+
+```bash
+# Instalar dependencias JS
+npm ci
+
+# Modo desarrollo con recarga en caliente
+npm run tauri dev
+
+# Compilación de producción frontend
+npm run build
+
+# Verificación de compilación y pruebas unitarias Rust
+cd src-tauri
+cargo check --all-targets
+cargo test
+```
+
+Para generar los paquetes instalables localmente:
+
+```bash
+npm run tauri build
+```
+
+---
+
+## 4. Integración y Entrega Continua (GitHub Actions)
+
+El repositorio incluye dos workflows en `.github/workflows/`:
+
+1. **`ci.yml`:** se ejecuta en cada `push` o `pull_request` hacia `main` en **Ubuntu 22.04** y **Windows**. Verifica `npm run build`, `cargo check --all-targets` y `cargo test`.
+2. **`release.yml`:** se activa al publicar un tag con prefijo `v*` (por ejemplo `v1.0.0`):
+   - En **Windows (`windows-latest`)** ejecuta `./scripts/fetch-win-bins.ps1` para incorporar ClamAV y `smartctl.exe` portátiles y compila instaladores `.msi` y `.exe` (NSIS).
+   - En **Linux (`ubuntu-22.04`)** compila los paquetes `.deb` y `.AppImage`.
+   - Adjunta todos los instaladores automáticamente a la Release de GitHub mediante `tauri-apps/tauri-action@v0`.

@@ -1,0 +1,1 @@
+**DTV Care** · Antivirus y Mantenimiento Inteligente (`GNU GPLv3`) · Desarrollado por **DTV Urquiza S.L.** — Calle Urquiza, 3, Local 1, 41003, Sevilla · [dtvurquiza.com](https://dtvurquiza.com) · [WhatsApp](https://wa.me/34657914376)

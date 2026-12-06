@@ -2,6 +2,12 @@
 
 ## Preguntas frecuentes (FAQ)
 
+### ¿DTV Care recopila datos o envía archivos a internet?
+No. Todos los análisis de virus (`clamscan`), diagnósticos S.M.A.R.T., limpiezas y archivos aislados en cuarentena (`.dtvq`) se procesan **100 % en local**. Las únicas conexiones externas son la descarga oficial de firmas en `database.clamav.net`, la comprobación de actualizaciones en GitHub (`DTV-Urquiza/dtv-care`) y los enlaces de soporte que tú abras manualmente. Puedes revisar este compromiso y la licencia **GNU GPLv3** en cualquier momento desde **Ajustes → Ver Licencia y Privacidad**.
+
+### En Fedora me faltaba `freshclam` o fallaba la actualización de firmas. ¿Cómo funciona en v1.1.0?
+En Fedora, `freshclam` pertenece al paquete separado **`clamav-freshclam`**. Desde **DTV Care v1.1.0**, tanto el paquete `.rpm` como el instalador gráfico en Inicio incluyen `clamav-freshclam` junto a `clamav` y `smartmontools`. Además, DTV Care genera su propio `freshclam.conf` en tu carpeta de usuario invocando `--config-file=<ruta> --datadir=<ruta> --stdout` sin requerir permisos sobre `/var/lib/clamav` ni `/var/log`, y en Linux aprovecha `/var/lib/clamav` en solo lectura si ya existen firmas previas del sistema.
+
 ### ¿DTV Care sustituye a Windows Defender o entra en conflicto con él?
 No entra en conflicto. **DTV Care** utiliza ClamAV bajo demanda (`clamscan.exe`), sin instalar controladores de kernel ni desactivar Microsoft Windows Defender. Ambos pueden convivir perfectamente en el mismo equipo como doble capa de verificación.
 

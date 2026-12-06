@@ -5,7 +5,7 @@
 ### ¿DTV Care recopila datos o envía archivos a internet?
 No. Todos los análisis de virus (`clamscan`), diagnósticos S.M.A.R.T., limpiezas y archivos aislados en cuarentena (`.dtvq`) se procesan **100 % en local**. Las únicas conexiones externas son la descarga oficial de firmas en `database.clamav.net`, la comprobación de actualizaciones en GitHub (`DTV-Urquiza/dtv-care`) y los enlaces de soporte que tú abras manualmente. Puedes revisar este compromiso y la licencia **GNU GPLv3** en cualquier momento desde **Ajustes → Ver Licencia y Privacidad**.
 
-### En Fedora me faltaba `freshclam` o fallaba la actualización de firmas. ¿Cómo funciona en v1.1.0?
+### En Fedora me faltaba `freshclam` o fallaba la actualización de firmas. ¿Cómo funciona desde v1.1.0?
 En Fedora, `freshclam` pertenece al paquete separado **`clamav-freshclam`**. Desde **DTV Care v1.1.0**, tanto el paquete `.rpm` como el instalador gráfico en Inicio incluyen `clamav-freshclam` junto a `clamav` y `smartmontools`. Además, DTV Care genera su propio `freshclam.conf` en tu carpeta de usuario invocando `--config-file=<ruta> --datadir=<ruta> --stdout` sin requerir permisos sobre `/var/lib/clamav` ni `/var/log`, y en Linux aprovecha `/var/lib/clamav` en solo lectura si ya existen firmas previas del sistema.
 
 ### ¿DTV Care sustituye a Windows Defender o entra en conflicto con él?
@@ -18,7 +18,7 @@ En la primera sincronización, `freshclam` debe descargar las bases completas `m
 El archivo EICAR es un estándar internacional inofensivo que todos los antivirus reconocen como prueba de detección. Si Windows Defender está activo en tiempo real, puede interceptar el archivo temporal al mismo tiempo que `clamscan` intenta aislarlo. No supone ningún riesgo para tu ordenador.
 
 ### En Doctor PC me aparece "Sensores S.M.A.R.T. requieren administrador". ¿Qué hago?
-Windows y Linux restringen el acceso directo al hardware de almacenamiento para usuarios sin privilegios. Pulsa el botón **Relanzar como administrador** dentro del aviso de Doctor PC para aprobar la elevación puntual (UAC en Windows o `pkexec` en Linux) y leer temperatura, horas de uso y desgaste reales.
+Windows y Linux restringen el acceso directo al hardware de almacenamiento. Desde **v1.2.0** DTV Care nunca se relanza como administrador: al pulsar **Analizar salud S.M.A.R.T.** pide permiso una única vez, solo para ejecutar `smartctl`, y guarda el resultado en memoria hasta que pulses **Volver a comprobar discos**.
 
 ### ¿Qué pasa si elimino un archivo por error o quiero recuperar uno de Cuarentena?
 - **Limpieza Segura (Doctor PC):** solo limpia temporales, miniaturas, cachés de navegadores y papelera; nunca toca Documentos, Escritorio, contraseñas ni cookies.

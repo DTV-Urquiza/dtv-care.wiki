@@ -7,8 +7,8 @@ Esta guía explica cómo instalar **DTV Care** en Windows o Linux y dejar operat
 ## 1. Instalación en Windows 10 / 11 (x64)
 
 1. Descarga el instalador más reciente desde [GitHub Releases](https://github.com/DTV-Urquiza/dtv-care/releases):
-   - **`DTV.Care_1.1.0_x64-setup.exe`** (instalador NSIS recomendado para la mayoría de usuarios).
-   - **`DTV.Care_1.1.0_x64_en-US.msi`** (instalador MSI para despliegue corporativo o empresarial).
+   - **`DTV.Care_1.2.0_x64-setup.exe`** (instalador NSIS recomendado para la mayoría de usuarios).
+   - **`DTV.Care_1.2.0_x64_en-US.msi`** (instalador MSI para despliegue corporativo o empresarial).
 2. Haz doble clic en el instalador y sigue el asistente (no necesitas abrir la terminal ni instalar nada aparte).
 3. Los instaladores oficiales para Windows **ya incluyen empaquetados** los binarios portátiles de **ClamAV** (`clamscan.exe`, `freshclam.exe` + DLLs + `certs/`) y **`smartctl.exe`**.
 
@@ -21,14 +21,14 @@ Esta guía explica cómo instalar **DTV Care** en Windows o Linux y dejar operat
 Descarga el paquete correspondiente desde [GitHub Releases](https://github.com/DTV-Urquiza/dtv-care/releases) (o compila `.rpm` localmente para Fedora):
 
 - **Paquete `.rpm` (Fedora / RHEL / Rocky):**
-  - Archivo: **`DTV.Care-1.1.0-1.x86_64.rpm`**
-  - Declara automáticamente `clamav`, `clamav-freshclam` y `smartmontools` como dependencias. Instálalo con doble clic desde GNOME Software / Discover o con `sudo dnf install ./DTV.Care-1.1.0-1.x86_64.rpm`.
+  - Archivo: **`DTV.Care-1.2.0-1.x86_64.rpm`**
+  - Declara automáticamente `clamav`, `clamav-freshclam` y `smartmontools` como dependencias. Instálalo con doble clic desde GNOME Software / Discover o con `sudo dnf install ./DTV.Care-1.2.0-1.x86_64.rpm`.
 - **Paquete `.deb` (Ubuntu, Debian, Linux Mint, Pop!_OS — recomendado):**
-  - Archivo: **`DTV.Care_1.1.0_amd64.deb`**
+  - Archivo: **`DTV.Care_1.2.0_amd64.deb`**
   - Haz **doble clic** sobre el archivo para abrirlo con el gestor gráfico de software de tu sistema e instálalo normalmente.
   - El paquete declara automáticamente `clamav`, `clamav-freshclam` y `smartmontools` como dependencias, por lo que **Linux instalará todo solo sin tener que abrir la terminal**.
 - **Binario portátil `.AppImage` (cualquier distribución compatible):**
-  - Archivo: **`DTV.Care_1.1.0_amd64.AppImage`**
+  - Archivo: **`DTV.Care_1.2.0_amd64.AppImage`**
   - Activa el permiso de ejecución desde las propiedades del archivo (clic derecho → *Propiedades → Permisos → Permitir ejecutar*) y ábrelo con doble clic.
   - Si el sistema aún no tiene `clamav`, `clamav-freshclam` o `smartmontools`, en **Inicio → Estado de dependencias y firmas ClamAV** verás el botón **"Instalar componentes automáticamente"**: al pulsarlo se abrirá la ventana gráfica normal de contraseña (`pkexec`) y DTV Care instalará todo por ti sin abrir la terminal.
 
@@ -47,4 +47,4 @@ Cuando abras **DTV Care** por primera vez (tanto en Windows como en Linux):
 5. **Escudo USB y minimizado a bandeja:**
    - En **Ajustes**, ambos vienen activados por defecto (`usbShield: true`, `minimizeToTray: true`). Al conectar un pendrive recibirás una notificación nativa y un aviso rápido en la aplicación.
 6. **Lectura física S.M.A.R.T. de discos:**
-   - Si en **Doctor PC** aparece un aviso indicando que faltan privilegios para leer sensores físicos, pulsa el botón **Relanzar como administrador** (UAC en Windows o `pkexec` en Linux).
+   - Pulsa **Analizar salud S.M.A.R.T.** en **Doctor PC**. DTV Care siempre se ejecuta como usuario normal; si `smartctl` necesita permisos, se pide la contraseña **una sola vez** (`pkexec` en Linux o UAC en Windows) y **solo para leer los discos**. El resultado se guarda en memoria durante la sesión (con la hora de la última lectura) y puedes repetirlo con **Volver a comprobar discos**.

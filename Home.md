@@ -21,7 +21,7 @@ Su objetivo es acercar herramientas profesionales de diagnóstico, antivirus y o
 | Campo | Valor |
 | :--- | :--- |
 | **Aplicación** | DTV Care (`com.dtvurquiza.dtvcare`) |
-| **Versión actual** | [`v1.1.0`](https://github.com/DTV-Urquiza/dtv-care/releases/tag/v1.1.0) |
+| **Versión actual** | [`v1.2.0`](https://github.com/DTV-Urquiza/dtv-care/releases/tag/v1.2.0) |
 | **Licencia** | GNU GPLv3 (`GPL-3.0-only`) |
 | **Privacidad** | 100 % Procesado en local (cero telemetría) |
 | **Autor** | José Guerrero — DTV Urquiza S.L. |

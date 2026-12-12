@@ -78,3 +78,17 @@ Reúne tres bloques de mantenimiento y diagnóstico preventivo:
 - **Versión y actualizaciones:** consulta la API de GitHub Releases (`DTV-Urquiza/dtv-care`) para avisar si existe una versión más reciente.
 - **Verificación del motor antivirus (EICAR):** crea un archivo de prueba estándar inofensivo, verifica que `clamscan` lo detecta y lo envía a Cuarentena.
 - **Soporte DTV Urquiza S.L. (botón lateral):** abre el modal con dirección del taller en Sevilla, enlace web, botón de WhatsApp con contexto del estado del equipo y exportación del **Informe para el Técnico (`.txt`)**.
+
+---
+
+## Novedades de v2.0.0 por módulo
+
+- **Inicio:** *Puntuación de Protección (0–100)* con acciones rápidas, interruptor del Escudo en Tiempo Real y *Revisión Completa en 1 Clic*.
+- **Antivirus:** tarjeta destacada del **Escudo en Tiempo Real** sobre los análisis Rápido, Completo y Personalizado. Detalles en [Protección en Tiempo Real y Exclusiones](Proteccion-en-Tiempo-Real-y-Exclusiones).
+- **Doctor PC (5 pestañas):**
+  1. **Discos S.M.A.R.T.**
+  2. **Limpieza Segura:** incluye cachés de instaladores/paquetes y el espacio liberado acumulado.
+  3. **Actualizador** de programas.
+  4. **Inicio del PC:** activa o desactiva programas de usuario que arrancan con el equipo (las entradas protegidas del sistema no se tocan).
+  5. **Red y Seguridad:** semáforo *Óptima / Lenta / Sin conexión* (Internet, latencia, DNS, IP, puerta de enlace) y auditoría de seguridad con puntuación.
+- **Ajustes (4 pestañas):** *Cuenta y Vinculación*, *Protección en Tiempo Real*, *General y Apariencia* (Claro por defecto, Oscuro o Seguir al sistema) y *Motor y Mantenimiento*.

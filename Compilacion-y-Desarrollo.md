@@ -81,3 +81,13 @@ El repositorio incluye dos workflows en `.github/workflows/`:
    - En **Windows (`windows-latest`)** ejecuta `./scripts/fetch-win-bins.ps1` para incorporar ClamAV y `smartctl.exe` portátiles y compila instaladores `.msi` y `.exe` (NSIS).
    - En **Linux (`ubuntu-22.04`)** compila los paquetes `.deb` y `.AppImage`.
    - Adjunta todos los instaladores automáticamente a la Release de GitHub mediante `tauri-apps/tauri-action@v0`.
+
+---
+
+## Novedades de compilación en v2.0.0
+
+- **Variable `DTV_GOOGLE_CLIENT_ID`:** Client ID de Google OAuth (aplicación de escritorio) que se incrusta en la compilación. En GitHub Actions se lee del secreto `DTV_GOOGLE_CLIENT_ID`.
+- **Dependencias de sistema en Ubuntu:** además de las de Tauri v2, `pkg-config` y `libssl-dev`.
+- **Pruebas:** `cargo test` cubre `realtime_shield`, `startup_manager`, `network_diag`, `auth` y la puntuación de seguridad.
+- **Paquete Fedora local:** `npm run tauri build -- --bundles rpm`.
+- **Workflows:** `CI` valida frontend y backend en cada *push*; `Release` publica instaladores al subir un tag `v*`.

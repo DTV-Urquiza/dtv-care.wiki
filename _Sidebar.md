@@ -3,6 +3,8 @@
 - [Inicio](Home)
 - [Instalación y Primeros Pasos](Instalacion-y-Primeros-Pasos)
 - [Guía de Módulos](Guia-de-Modulos)
+- [Protección en Tiempo Real y Exclusiones](Proteccion-en-Tiempo-Real-y-Exclusiones)
+- [Cuenta de Google y Vinculación](Cuenta-Google-y-Vinculacion-DTV-Web)
 - [Arquitectura Técnica](Arquitectura-Tecnica)
 - [Compilación y Desarrollo](Compilacion-y-Desarrollo)
 - [Preguntas Frecuentes y Soporte](Preguntas-Frecuentes-y-Soporte)

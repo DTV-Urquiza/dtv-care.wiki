@@ -18,7 +18,7 @@ En la primera sincronización, `freshclam` debe descargar las bases completas `m
 El archivo EICAR es un estándar internacional inofensivo que todos los antivirus reconocen como prueba de detección. Si Windows Defender está activo en tiempo real, puede interceptar el archivo temporal al mismo tiempo que `clamscan` intenta aislarlo. No supone ningún riesgo para tu ordenador.
 
 ### En Doctor PC me aparece "Sensores S.M.A.R.T. requieren administrador". ¿Qué hago?
-Windows y Linux restringen el acceso directo al hardware de almacenamiento. Desde **v1.2.0** DTV Care nunca se relanza como administrador: al pulsar **Analizar salud S.M.A.R.T.** pide permiso una única vez, solo para ejecutar `smartctl`, y guarda el resultado en memoria hasta que pulses **Volver a comprobar discos**.
+Windows y Linux restringen el acceso directo al hardware de almacenamiento. Desde **v2.0.0** DTV Care nunca se relanza como administrador: al pulsar **Analizar salud S.M.A.R.T.** pide permiso una única vez, solo para ejecutar `smartctl`, y guarda el resultado en memoria hasta que pulses **Volver a comprobar discos**.
 
 ### ¿Qué pasa si elimino un archivo por error o quiero recuperar uno de Cuarentena?
 - **Limpieza Segura (Doctor PC):** solo limpia temporales, miniaturas, cachés de navegadores y papelera; nunca toca Documentos, Escritorio, contraseñas ni cookies.
@@ -46,3 +46,25 @@ Si tu disco muestra un semáforo **Ámbar** o **Rojo**, el ordenador sigue lento
 | **Web oficial** | [https://dtvurquiza.com](https://dtvurquiza.com) |
 | **WhatsApp directo** | [https://wa.me/34657914376](https://wa.me/34657914376) |
 | **Incidencias de software** | [Issues en GitHub](https://github.com/DTV-Urquiza/dtv-care/issues) |
+
+---
+
+## Preguntas nuevas de v2.0.0
+
+**¿El Escudo en Tiempo Real envía mis archivos a algún sitio?**
+No. Todo el análisis se hace en tu equipo con ClamAV.
+
+**¿Choca con Windows Defender?**
+No. DTV Care no lo modifica ni lo desactiva; pueden convivir.
+
+**Un archivo seguro fue a cuarentena, ¿cómo lo recupero?**
+En la pestaña *Cuarentena* pulsa *Restaurar*. Para que no vuelva a ocurrir, añádelo a *Exclusiones*.
+
+**¿Tengo que iniciar sesión con Google?**
+No, es opcional. Sin sesión, todas las funciones siguen disponibles.
+
+**El botón de Google dice que falta configurar el Client ID.**
+Esa compilación no lo incluye. Pega uno propio en *Ajustes → Cuenta y Vinculación* o usa el código de 6 dígitos.
+
+**¿Cómo evito que DTV Care arranque con el PC?**
+*Ajustes → General y Apariencia* → desactiva *Inicio automático con el PC*.

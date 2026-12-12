@@ -55,3 +55,19 @@ Corresponde al identificador `com.dtvurquiza.dtvcare`:
 ```
 
 - La verificación de integridad en restauración compara el **SHA-256** calculado al desofuscar contra el almacenado en `quarantine.json` antes de mover el fichero a su ruta original.
+
+---
+
+## Módulos añadidos en v2.0.0
+
+| Módulo Rust | Responsabilidad |
+| :--- | :--- |
+| `realtime_shield.rs` | Observador `notify`, *debounce* de 1,5 s, cola secuencial, selección `clamdscan`/`clamscan`, acción (cuarentena/aviso) y estadísticas persistentes (`realtime_stats.json`). |
+| `startup_manager.rs` | Lectura/conmutación de programas de inicio: `HKCU\...\Run` + `StartupApproved` (Windows) y `.desktop` con `Hidden` (Linux). |
+| `network_diag.rs` | Diagnóstico de conectividad, latencias TCP, DNS, IP local y puerta de enlace con semáforo y consejos. |
+| `auth.rs` | OAuth 2.0 + PKCE con servidor loopback efímero, sesión en `keyring`/bóveda AES-256-GCM, vinculación por código y envío de informes. |
+| `health.rs` | Auditoría de seguridad de solo lectura y puntuación 0–100; informe técnico enriquecido. |
+
+**Eventos en vivo añadidos:** `realtime-shield-status`, `realtime-threat-detected`, `tray-shield-toggled` y `auth-state-changed`.
+
+**Configuración centralizada:** `branding.rs` / `branding.ts` contienen `DTV_API_BASE_URL`, el portal de vinculación y el Client ID de Google (`DTV_GOOGLE_CLIENT_ID` en compilación).

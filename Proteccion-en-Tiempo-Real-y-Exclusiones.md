@@ -1,46 +1,33 @@
-# Protección en Tiempo Real y Exclusiones
+# Protección en Tiempo Real, Exclusiones y Drivers Seguros (v2.1.0)
 
-El **Escudo en Tiempo Real** de DTV Care v2.0.0 analiza automáticamente los archivos nuevos en las zonas por donde suelen entrar las amenazas. Todo se procesa **100 % en local** con ClamAV.
+El **Escudo en Tiempo Real** de **DTV Care v2.1.0** funciona en modo **cero configuración**: protege automáticamente tus carpetas y unidades desde el momento en que aceptas la licencia, **100 % en local**.
 
-## Qué vigila
+## Qué vigila automáticamente
 
-- **Descargas** y **Escritorio** del usuario.
-- **Carpetas adicionales** que añadas en *Ajustes → Protección en Tiempo Real*.
-- **Unidades USB** recién conectadas (se añaden y quitan solas).
+- **Carpetas personales del usuario:** Escritorio, Descargas, Documentos, Imágenes y Vídeos.
+- **Particiones y discos secundarios de datos** detectados automáticamente (excluyendo la partición raíz del SO en Linux).
+- **Unidades externas y pendrives USB:** se añaden y retiran en caliente, lanzando además un **análisis rápido automático** al conectarlas (en Fedora respeta `/run/media/*`).
+- **Carpetas adicionales** opcionales añadidas en *Ajustes → Opciones avanzadas (para técnicos)*.
 
-## Cómo funciona
+## Exclusiones inteligentes automáticas
 
-1. El sistema operativo avisa de cambios en los archivos (sin consultar disco continuamente, gracias al crate `notify`).
-2. Se descartan descargas incompletas (`.crdownload`, `.part`, `.tmp`, `.download`), archivos de más de **50 MB** y todo lo incluido en **Exclusiones**.
-3. Se espera **1,5 segundos** (*debounce*) a que termine la escritura.
-4. Los archivos pasan a una **cola única**: nunca hay varios análisis a la vez.
-5. Si el demonio `clamd` responde a `clamdscan --ping 1`, se usa `clamdscan --fdpass` (casi instantáneo); si no, `clamscan` con baja prioridad (`nice -n 10` en Linux; prioridad inferior a la normal y sin ventana en Windows).
+Para garantizar estabilidad y mínimo consumo de CPU/RAM, DTV Care excluye internamente:
+- **Windows:** `C:\Windows`, `C:\ProgramData`, `$Recycle.Bin`, `System Volume Information`, `AppData\Local\Temp`, cachés de navegadores, `pagefile.sys`, `hiberfil.sys` y `swapfile.sys`.
+- **Linux:** `/proc`, `/sys`, `/dev`, `/run` (excepto `/run/media/*`), `/tmp`, `/var`, `/snap`, `/boot`, `.cache`, `.git` y `node_modules`.
+- **Protección ante límite `inotify` (Linux):** si una unidad grande supera el límite de observadores (`ENOSPC` / `MaxFilesWatch`), degrada de forma segura a vigilancia superficial (`NonRecursive`) en esa unidad sin detener el escudo ni producir fallos.
 
-## Qué pasa si se detecta una amenaza
+## Qué pasa ante una amenaza
 
-- Notificación nativa inmediata y aviso en la aplicación.
-- Anotación en el **Historial**.
-- Acción configurable: **Cuarentena automática `.dtvq`** (por defecto, reversible desde la pestaña *Cuarentena*) o **Solo avisar**.
+- Cuarentena `.dtvq` automática (reversible desde *Actividad y Cuarentena*) y notificación tranquila:
+  *«DTV Care ha bloqueado y aislado un archivo peligroso automáticamente. Tu equipo sigue protegido.»*
+- Registro inmediato en **Actividad reciente**.
 
-## Estadísticas en vivo
+## Exclusiones personalizadas
 
-En *Antivirus* e *Inicio* verás: estado (Activo / Pausado), archivos protegidos hoy, amenazas bloqueadas, último archivo analizado y carpetas vigiladas. También puedes pausar o reanudar el Escudo desde el icono de la bandeja del sistema.
+Desde *Ajustes → Opciones avanzadas (para técnicos) → Exclusiones personalizadas* puedes añadir extensiones (`.iso`, `*.log`) o rutas completas. No excluyas tu carpeta de Descargas.
 
-## Exclusiones
+## Drivers Seguros y barrera anti-BSOD
 
-En *Ajustes → Protección en Tiempo Real → Exclusiones* puedes indicar:
-
-| Tipo | Ejemplo | Efecto |
-| :--- | :--- | :--- |
-| Extensión | `.iso` | Se ignoran todos los archivos con esa extensión. |
-| Ruta | `/home/ana/Proyectos` o `D:\Maquinas` | Se ignora esa carpeta y su contenido. |
-
-> **Recomendación:** excluye solo lo que conozcas bien (imágenes de máquinas virtuales, proyectos de desarrollo). No excluyas la carpeta de Descargas completa.
-
-## Convivencia con Windows Defender
-
-DTV Care **no desactiva ni modifica** Windows Defender ni el Centro de seguridad de Windows. Ambos pueden funcionar a la vez; la auditoría de seguridad solo lee el estado de Defender.
-
-## Inicio automático y bandeja
-
-Tras aceptar la licencia, DTV Care se configura para arrancar con el equipo (`--minimized`) y quedarse en la bandeja con el Escudo y el Monitor USB activos. Puedes cambiarlo en *Ajustes → General y Apariencia*.
+- DTV Care nunca instala drivers de terceros: únicamente fuentes oficiales del sistema (**Windows Update WHQL** y **LVFS `fwupdmgr` + repos oficiales** en Linux).
+- Los controladores críticos (**GPU**, **NVMe/SATA/RAID** y **BIOS/UEFI/Firmware**) están bloqueados por defecto mediante doble barrera en backend. Solo un técnico puede desbloquearlos expresamente desde *Opciones avanzadas (para técnicos)* tras confirmar cargador conectado y copia de seguridad.
+- En Windows, toda instalación segura crea primero un **Punto de Restauración**; si falla, se detiene sin instalar nada.

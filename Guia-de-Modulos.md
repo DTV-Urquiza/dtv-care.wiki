@@ -1,94 +1,74 @@
-# Guía de Módulos de DTV Care
+# Guía de Módulos de DTV Care (v2.1.0)
 
-La interfaz de **DTV Care** está organizada en seis secciones claras en la barra lateral, pensadas para que cualquier usuario entienda qué está ocurriendo en su equipo.
-
----
-
-## 1. Inicio (Panel principal y Revisión en 1 Clic)
-
-- **Semáforo doble:**
-  - **Seguridad:** resume si ClamAV y sus firmas están activos, la fecha del último análisis y cuántas amenazas están aisladas.
-  - **Salud del equipo:** combina el uso en vivo de CPU, memoria RAM, ocupación de almacenamiento y el peor estado S.M.A.R.T. detectado en tus discos.
-- **Revisión Completa en 1 Clic:** encadena automáticamente tres pasos sin intervención manual:
-  1. Análisis rápido antivirus (`clamscan`) sobre Descargas, Escritorio, Documentos y carpetas temporales.
-  2. Lectura física S.M.A.R.T. de las unidades de almacenamiento (`smartctl`).
-  3. Cálculo de archivos temporales recuperables sin borrar nada todavía.
-- **Estado de herramientas nativas:** muestra si `clamscan`, `freshclam` y `smartctl` están listos y su versión detectada.
+La interfaz de **DTV Care v2.1.0** se organiza en **5 pilares claros** desde la barra lateral, con Modo Claro por defecto y Modo Oscuro opcional.
 
 ---
 
-## 2. Antivirus
-
-Ofrece tres modos de análisis ejecutados con **ClamAV** en segundo plano y progreso en vivo:
-
-- **Análisis Rápido:** inspecciona las ubicaciones con mayor exposición a malware (*Descargas*, *Escritorio*, *Documentos* y carpetas temporales). Excluye automáticamente el almacén de cuarentena `.dtvq`.
-- **Análisis Completo:** recorre toda la unidad principal del sistema (`C:\` en Windows; `/` en Linux excluyendo `/proc`, `/sys`, `/dev` y `/run`).
-- **Análisis Personalizado:** permite seleccionar archivos o carpetas concretas con el diálogo nativo del sistema o arrastrando y soltando directamente (*drag & drop*) sobre la zona habilitada.
-- **Actualizar firmas (`freshclam`):** descarga las últimas definiciones oficiales de ClamAV mostrando el progreso por fases y el número de versión actualizado.
-- **Escudo USB:** cuando detecta un nuevo pendrive o disco externo, muestra una notificación nativa del sistema operativo y un aviso dentro de DTV Care para escanear esa unidad con un clic.
-- **Acordeón técnico:** despliega la salida real de `clamscan` y `freshclam` para diagnóstico avanzado.
-
----
-
-## 3. Doctor PC
-
-Reúne tres bloques de mantenimiento y diagnóstico preventivo:
-
-### A. Salud física de discos (S.M.A.R.T.)
-- Consulta los sensores de unidades **NVMe**, **SATA SSD** y **HDD** mediante `smartctl -a -j`.
-- Clasifica cada unidad con un semáforo comprensible:
-  - **Verde (Óptimo):** temperatura normal, sin errores de medio ni sectores críticos.
-  - **Ámbar (Precaución):** desgaste elevado (ej. `>= 70 %` en NVMe/SSD), temperatura alta (`>= 60 °C`) o primeros sectores reasignados. Conviene revisar copias de seguridad.
-  - **Rojo (Crítico):** fallo S.M.A.R.T., errores de integridad, desgaste crítico (`>= 90 %`) o acumulación grave de sectores pendientes/incorregibles. Recomendamos hacer copia de seguridad urgente y contactar con el SAT de **DTV Urquiza S.L.**
-- Si el usuario actual no tiene permisos para leer hardware de bajo nivel, muestra un respaldo básico mediante `sysinfo` y un botón directo para **relanzar con permisos elevados** (UAC en Windows o `pkexec` en Linux).
-
-### B. Limpieza Segura en 2 Pasos
-1. **Paso 1 — Analizar espacio:** mide el tamaño recuperable en *Temporales de usuario*, *Caché de miniaturas*, *Caché de navegadores* (Chrome, Edge, Firefox, Brave) y *Papelera* sin borrar ningún archivo.
-2. **Paso 2 — Limpiar selección:** elimina únicamente las categorías marcadas por el usuario, omitiendo archivos en uso y sin seguir enlaces simbólicos ni tocar documentos, contraseñas o cookies.
-
-### C. Actualizador de Programas
-- Detecta actualizaciones disponibles usando el gestor nativo del sistema:
-  - **Windows:** `winget` (`winget upgrade`).
-  - **Linux:** `apt`, `dnf` y `flatpak`.
-- Permite actualizar aplicaciones individuales, seleccionadas o todas a la vez (en Linux ofrece el comando asistido listo para copiar cuando la actualización requiere `sudo`).
+## 1. Inicio (Panel principal)
+- **Medidor circular animado de Puntuación de Protección (0–100)** con estado claro (*Tu equipo está protegido* / *Hay X detalle(s) por revisar*).
+- **Pastilla en vivo de Piloto Automático:** indica que firmas, aplicación (SHA-256) y escudo están al día.
+- **Revisión Inteligente en 1 Clic (4 fases):**
+  1. *Virus y amenazas* (`clamscan`).
+  2. *Basura y velocidad* (cálculo de temporales seguros).
+  3. *Hardware y drivers* (chequeo de 7 componentes + consulta oficial).
+  4. *Red y seguridad* (latencia, DNS, cortafuegos y puntuación).
+- **Cuadrícula Bento (2×3):** accesos rápidos a *Escudo en Tiempo Real*, *Análisis Antivirus*, *Chequeo de Hardware*, *Drivers Seguros*, *Limpieza y Programas* y *Soporte Taller DTV (`657 914 376`)*.
 
 ---
 
-## 4. Cuarentena (`.dtvq`)
-
-- Muestra todos los archivos aislados automáticamente durante los análisis (o enviados manualmente).
-- Cada elemento incluye: nombre original, archivo `.dtvq` generado, nombre de la amenaza, ruta original, fecha de aislamiento, tamaño y **hash SHA-256** copiable con un clic.
-- Acciones disponibles:
-  - **Restaurar** (con confirmación y verificación SHA-256 estricta antes de devolver el fichero a su carpeta original).
-  - **Eliminar definitivamente** (borra el `.dtvq` del disco y su entrada en `quarantine.json`).
+## 2. Protección (Antivirus + Escudo Cero Configuración)
+- Cabecera de **Escudo Activo** con interruptor grande y resumen del número de ubicaciones vigiladas automáticamente.
+- **Modos de análisis:** *Rápido*, *Completo* y *Personalizado* con zona *drag & drop*.
+- Actualización manual opcional de firmas `freshclam` (además de la sincronización automática cada 6 h).
 
 ---
 
-## 5. Historial
+## 3. Mantenimiento y Hardware (6 sub-pestañas)
 
-- Conserva los últimos **200 eventos** (análisis antivirus, revisiones en 1 clic, verificaciones EICAR, limpiezas y actualizaciones de firmas).
-- Incluye filtros rápidos (*Todos*, *Escaneos*, *Limpiezas*, *Actualizaciones*) y barra de búsqueda por texto o fecha.
+### 3.1 Chequeo de Hardware (7 bloques)
+1. **Procesador (CPU):** modelo, núcleos, frecuencia, uso y errores críticos (WHEA en Windows).
+2. **Memoria RAM:** capacidad, uso y **test rápido seguro de integridad** (bloques temporales de 64 MB liberados al instante).
+3. **Discos Duros / SSD:** salud S.M.A.R.T. y aviso por espacio crítico (< 10 %).
+4. **Batería:** salud real (capacidad actual frente a diseño en portátiles; aviso neutral en PC de sobremesa). < 65 % → Ámbar; < 45 % → Rojo.
+5. **Temperaturas y refrigeración:** > 80 °C → Ámbar; > 90 °C → Rojo.
+6. **Tarjeta gráfica (GPU):** modelo y estado del controlador.
+7. **Red, Wi-Fi, Audio, Bluetooth, Webcam y USB:** incluye botón **«Probar altavoces»** (tono suave vía Web Audio API).
+
+Si cualquier componente marca **Ámbar** o **Rojo**, aparece una tarjeta destacada con los fallos en lenguaje claro y botones para **Llamar al 657 914 376**, **Enviar diagnóstico por WhatsApp**, **Guardar Informe (`.txt`)** y la dirección del taller (**Calle Urquiza, 3, Local 1, 41003, Sevilla**).
+
+### 3.2 Discos (Salud S.M.A.R.T.)
+Lectura física detallada NVMe / SATA / HDD con `smartctl -a -j` bajo demanda (sin elevar toda la aplicación).
+
+### 3.3 Drivers Seguros (Anti-BSOD)
+- **Solo fuentes oficiales:** Windows Update WHQL (en Windows) y LVFS `fwupdmgr` + repositorios oficiales (en Linux). Nunca controladores de terceros.
+- **Doble barrera anti-pantallazos azules:**
+  - **Drivers Seguros (Verde):** audio, impresoras, Bluetooth, Wi-Fi, lectores, cámara, teclado/ratón y periféricos (instalables en 1 clic).
+  - **Drivers Críticos (Ámbar — bloqueados):** tarjeta gráfica (GPU), almacenamiento (NVMe/SATA/RAID) y BIOS/UEFI/Firmware. Etiquetados como *«Actualización delicada — Recomendamos revisarlo con DTV Urquiza»* con acceso directo a teléfono/WhatsApp.
+- **Punto de Restauración obligatorio (Windows):** antes de instalar drivers seguros se crea `Checkpoint-Computer`; si falla, se aborta la instalación. Incluye botón **«Deshacer cambios / Restaurar sistema»** (`rstrui.exe`).
+
+### 3.4 Limpieza y Programas
+Limpieza segura en 2 pasos (sin tocar cookies, contraseñas ni documentos), contador histórico acumulado, estado del mantenimiento automático semanal y actualizador de aplicaciones (`winget` / `flatpak` / `apt` / `dnf`).
+
+### 3.5 Inicio del PC
+Activa o desactiva entradas del usuario manteniendo protegidas las críticas del sistema.
+
+### 3.6 Red y Seguridad
+Diagnóstico de salida a Internet, DNS, IP local, puerta de enlace y auditoría de seguridad en solo lectura (0–100).
 
 ---
 
-## 6. Ajustes y Soporte Técnico
-
-- **Apariencia:** cambio instantáneo entre **Modo oscuro** (por defecto) y **Modo claro**.
-- **Protección y segundo plano:** interruptores para activar o pausar el **Escudo USB** y **Minimizar a la bandeja del sistema** al cerrar la ventana.
-- **Versión y actualizaciones:** consulta la API de GitHub Releases (`DTV-Urquiza/dtv-care`) para avisar si existe una versión más reciente.
-- **Verificación del motor antivirus (EICAR):** crea un archivo de prueba estándar inofensivo, verifica que `clamscan` lo detecta y lo envía a Cuarentena.
-- **Soporte DTV Urquiza S.L. (botón lateral):** abre el modal con dirección del taller en Sevilla, enlace web, botón de WhatsApp con contexto del estado del equipo y exportación del **Informe para el Técnico (`.txt`)**.
+## 4. Actividad y Cuarentena
+Píldora combinada con:
+- **Actividad reciente:** filtros para análisis, escudo en tiempo real, **hardware y drivers**, **mantenimiento semanal** y actualizaciones.
+- **Cuarentena (`.dtvq`):** restauración verificada por SHA-256 (bloqueando rutas del sistema) o eliminación definitiva.
 
 ---
 
-## Novedades de v2.0.0 por módulo
+## 5. Ajustes
+Arriba solo los **4 controles cotidianos**:
+1. *Modo Piloto Automático*.
+2. *Actualizaciones automáticas (SHA-256)* con estado de verificación y botón *Actualizar ahora*.
+3. *Tema visual (Claro / Oscuro / Sistema)*.
+4. *Cuenta Google / dtvurquiza.com* (opcional).
 
-- **Inicio:** *Puntuación de Protección (0–100)* con acciones rápidas, interruptor del Escudo en Tiempo Real y *Revisión Completa en 1 Clic*.
-- **Antivirus:** tarjeta destacada del **Escudo en Tiempo Real** sobre los análisis Rápido, Completo y Personalizado. Detalles en [Protección en Tiempo Real y Exclusiones](Proteccion-en-Tiempo-Real-y-Exclusiones).
-- **Doctor PC (5 pestañas):**
-  1. **Discos S.M.A.R.T.**
-  2. **Limpieza Segura:** incluye cachés de instaladores/paquetes y el espacio liberado acumulado.
-  3. **Actualizador** de programas.
-  4. **Inicio del PC:** activa o desactiva programas de usuario que arrancan con el equipo (las entradas protegidas del sistema no se tocan).
-  5. **Red y Seguridad:** semáforo *Óptima / Lenta / Sin conexión* (Internet, latencia, DNS, IP, puerta de enlace) y auditoría de seguridad con puntuación.
-- **Ajustes (4 pestañas):** *Cuenta y Vinculación*, *Protección en Tiempo Real*, *General y Apariencia* (Claro por defecto, Oscuro o Seguir al sistema) y *Motor y Mantenimiento*.
+El resto se agrupa en el acordeón cerrado por defecto **«Opciones avanzadas (para técnicos)»**: carpetas manuales, exclusiones, comportamiento en bandeja, prueba EICAR, desbloqueo técnico de drivers críticos, licencia GPLv3 y restablecimiento.

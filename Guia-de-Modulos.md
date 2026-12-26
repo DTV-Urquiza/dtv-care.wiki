@@ -1,6 +1,6 @@
-# Guía de Módulos de DTV Care (v2.1.0)
+# Guía de Módulos de DTV Care (v2.2.0)
 
-La interfaz de **DTV Care v2.1.0** se organiza en **5 pilares claros** desde la barra lateral, con Modo Claro por defecto y Modo Oscuro opcional.
+La interfaz de **DTV Care v2.2.0** para clientes finales se organiza en **5 pilares claros** desde la barra lateral, con Modo Claro por defecto y Modo Oscuro opcional. Al activar el Perfil de Técnico se añade el sexto pilar **[Taller DTV](Modo-Tecnico-y-Diagnostico-Taller)**.
 
 ---
 
@@ -64,11 +64,12 @@ Píldora combinada con:
 
 ---
 
-## 5. Ajustes
-Arriba solo los **4 controles cotidianos**:
+## 5. Ajustes (100 % Perfil Cliente)
+Solo incluye controles cotidianos y comprensibles:
 1. *Modo Piloto Automático*.
 2. *Actualizaciones automáticas (SHA-256)* con estado de verificación y botón *Actualizar ahora*.
 3. *Tema visual (Claro / Oscuro / Sistema)*.
-4. *Cuenta Google / dtvurquiza.com* (opcional).
+4. *Cuenta Google / dtvurquiza.com* (opcional; si la cuenta tiene `role: "technician"`, desbloquea automáticamente *Taller DTV*).
+5. *Inicio automático con el ordenador* y botón *Licencia y Privacidad*.
 
-El resto se agrupa en el acordeón cerrado por defecto **«Opciones avanzadas (para técnicos)»**: carpetas manuales, exclusiones, comportamiento en bandeja, prueba EICAR, desbloqueo técnico de drivers críticos, licencia GPLv3 y restablecimiento.
+Todas las opciones técnicas (carpetas manuales, exclusiones, comportamiento en bandeja, prueba EICAR, desbloqueo temporal de drivers críticos, logs crudos, cambio de PIN técnico y suite de diagnóstico) se han trasladado a **[Taller DTV](Modo-Tecnico-y-Diagnostico-Taller)**, protegido en el backend Rust.

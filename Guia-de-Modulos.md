@@ -1,6 +1,6 @@
-# Guía de Módulos de DTV Care (v2.2.0)
+# Guía de Módulos de DTV Care (v3.0.0)
 
-La interfaz de **DTV Care v2.2.0** para clientes finales se organiza en **5 pilares claros** desde la barra lateral, con Modo Claro por defecto y Modo Oscuro opcional. Al activar el Perfil de Técnico se añade el sexto pilar **[Taller DTV](Modo-Tecnico-y-Diagnostico-Taller)**.
+La interfaz de **DTV Care v3.0.0** para clientes finales se organiza en **5 pilares claros** desde la barra lateral, con Modo Claro por defecto y Modo Oscuro opcional. Al activar el Perfil de Técnico exclusivo se añade el sexto pilar **[Taller DTV](Modo-Tecnico-y-Diagnostico-Taller)**.
 
 ---
 
@@ -13,11 +13,12 @@ La interfaz de **DTV Care v2.2.0** para clientes finales se organiza en **5 pila
   3. *Hardware y drivers* (chequeo de 7 componentes + consulta oficial).
   4. *Red y seguridad* (latencia, DNS, cortafuegos y puntuación).
 - **Cuadrícula Bento (2×3):** accesos rápidos a *Escudo en Tiempo Real*, *Análisis Antivirus*, *Chequeo de Hardware*, *Drivers Seguros*, *Limpieza y Programas* y *Soporte Taller DTV (`657 914 376`)*.
+- Si el técnico activó el **Candado de Taller**, el interruptor del Escudo en Tiempo Real aparece protegido con un icono de candado (*«Protegido por configuración de taller DTV Urquiza»*).
 
 ---
 
 ## 2. Protección (Antivirus + Escudo Cero Configuración)
-- Cabecera de **Escudo Activo** con interruptor grande y resumen del número de ubicaciones vigiladas automáticamente.
+- Cabecera de **Escudo Activo** con interruptor grande (protegido si el Candado de Taller está activo) y resumen del número de ubicaciones vigiladas automáticamente.
 - **Modos de análisis:** *Rápido*, *Completo* y *Personalizado* con zona *drag & drop*.
 - Actualización manual opcional de firmas `freshclam` (además de la sincronización automática cada 6 h).
 
@@ -47,7 +48,7 @@ Lectura física detallada NVMe / SATA / HDD con `smartctl -a -j` bajo demanda (s
 - **Punto de Restauración obligatorio (Windows):** antes de instalar drivers seguros se crea `Checkpoint-Computer`; si falla, se aborta la instalación. Incluye botón **«Deshacer cambios / Restaurar sistema»** (`rstrui.exe`).
 
 ### 3.4 Limpieza y Programas
-Limpieza segura en 2 pasos (sin tocar cookies, contraseñas ni documentos), contador histórico acumulado, estado del mantenimiento automático semanal y actualizador de aplicaciones (`winget` / `flatpak` / `apt` / `dnf`).
+Limpieza segura en 2 pasos (sin tocar cookies, contraseñas ni documentos), contador histórico acumulado, estado del mantenimiento automático configurable (`3/7/14/30` días desde Modo Técnico) y actualizador de aplicaciones (`winget` / `flatpak` / `apt` / `dnf`).
 
 ### 3.5 Inicio del PC
 Activa o desactiva entradas del usuario manteniendo protegidas las críticas del sistema.
@@ -59,17 +60,17 @@ Diagnóstico de salida a Internet, DNS, IP local, puerta de enlace y auditoría 
 
 ## 4. Actividad y Cuarentena
 Píldora combinada con:
-- **Actividad reciente:** filtros para análisis, escudo en tiempo real, **hardware y drivers**, **mantenimiento semanal** y actualizaciones.
+- **Actividad reciente:** filtros para análisis, escudo en tiempo real, **hardware y drivers**, **mantenimiento automático** y actualizaciones.
 - **Cuarentena (`.dtvq`):** restauración verificada por SHA-256 (bloqueando rutas del sistema) o eliminación definitiva.
 
 ---
 
 ## 5. Ajustes (100 % Perfil Cliente)
 Solo incluye controles cotidianos y comprensibles:
-1. *Modo Piloto Automático*.
-2. *Actualizaciones automáticas (SHA-256)* con estado de verificación y botón *Actualizar ahora*.
+1. *Modo Piloto Automático* (con indicador de candado si el taller activó `client_lock_protection`).
+2. *Actualizaciones automáticas (SHA-256)* con estado de verificación y botón *Actualizar ahora* (con indicador de candado si procede).
 3. *Tema visual (Claro / Oscuro / Sistema)*.
-4. *Cuenta Google / dtvurquiza.com* (opcional; si la cuenta tiene `role: "technician"`, desbloquea automáticamente *Taller DTV*).
+4. *Cuenta Google / dtvurquiza.com* (opcional; si la cuenta tiene `role: "owner"` o `role: "technician"`, desbloquea automáticamente *Taller DTV*).
 5. *Inicio automático con el ordenador* y botón *Licencia y Privacidad*.
 
-Todas las opciones técnicas (carpetas manuales, exclusiones, comportamiento en bandeja, prueba EICAR, desbloqueo temporal de drivers críticos, logs crudos, cambio de PIN técnico y suite de diagnóstico) se han trasladado a **[Taller DTV](Modo-Tecnico-y-Diagnostico-Taller)**, protegido en el backend Rust.
+Todas las opciones técnicas (Llave USB Ed25519, ficha del cliente, Candado de Taller, carpetas manuales, exclusiones, comportamiento en bandeja, prueba EICAR, desbloqueo temporal de drivers críticos, logs crudos, **Banco de Pruebas** interactivo, diagnóstico profundo y Hoja HTML/PDF) residen exclusivamente en **[Taller DTV](Modo-Tecnico-y-Diagnostico-Taller)**, protegido en Rust.

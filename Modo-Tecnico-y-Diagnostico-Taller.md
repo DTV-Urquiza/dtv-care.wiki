@@ -1,103 +1,112 @@
-# Modo Técnico y Diagnóstico de Taller (v2.2.0)
+# Modo Técnico y Diagnóstico de Taller (v3.0.0)
 
-Desde **DTV Care v2.2.0**, el **Perfil Cliente** y el **Perfil de Técnico** están completamente separados tanto en interfaz como en el backend Rust (`src-tauri/src/tech_mode.rs` y `src-tauri/src/tech_diagnostics.rs`).
+Desde **DTV Care v3.0.0**, el **Perfil de Técnico** es **100 % exclusivo del propietario (DTV Urquiza S.L.)**: **no existe ningún PIN de fábrica ni clave privada en el código fuente público**. Todas las operaciones técnicas están protegidas en el backend Rust mediante `TechState::require()`.
 
-El cliente final nunca ve opciones avanzadas, logs técnicos crudos, prueba EICAR, exclusiones manuales ni herramientas del sistema operativo. El personal de **DTV Urquiza S.L.** dispone de un panel completo llamado **Taller DTV** sin instalar drivers de kernel de terceros (cero `WinRing0`, cero riesgo de BSOD por herramientas de diagnóstico).
+El cliente final ve una interfaz limpia y, si el taller ha activado el **Candado de Taller**, puede lanzar análisis y consultar el estado del equipo pero no puede desactivar las protecciones críticas.
 
 ---
 
-## 1. Cómo activar el Perfil de Técnico (oculto)
+## 1. Tres métodos exclusivos de desbloqueo
 
-No existe ningún botón ni enlace visible en la interfaz normal del cliente. Hay tres formas de activar la sesión técnica:
+No existe ningún botón visible en el perfil cliente. Pulsa **`Ctrl + Shift + T`** desde cualquier pantalla o haz **5 clics rápidos** (< 2,5 s) sobre `DTV Care v3.0.0 · DTV Urquiza S.L.` al pie de **Ajustes** para abrir el modal de acceso técnico:
 
-1. **Atajo global dentro de la app:** pulsa **`Ctrl + Shift + T`** desde cualquier pantalla.
-2. **Gesto oculto en Ajustes:** haz **5 clics rápidos** (en menos de 2,5 s) sobre el texto `DTV Care v2.2.0 · DTV Urquiza S.L.` al pie de **Ajustes**.
-3. **Cuenta de técnico (`dtvurquiza.com`):** inicia sesión en *Ajustes → Cuenta Google / dtvurquiza.com* con un usuario cuyo campo `role` en la tabla `dtv_users` sea `'technician'`. El Perfil Técnico se activa sin pedir PIN y se revoca al cerrar sesión.
-
-Para asignar el rol a un técnico en la base de datos MySQL/MariaDB:
+1. **A. Llave USB de Taller con firma `Ed25519` (`dtv-tech.key`):**
+   - La aplicación embebe únicamente la **clave pública** (`DTV_TECH_ED25519_PUBKEY`, 64 caracteres hexadecimales).
+   - Pulsa **«Detectar Llave USB de Taller»** (escanea automáticamente la raíz de las unidades extraíbles buscando `dtv-tech.key`) o selecciona el archivo manualmente.
+   - Rust (`ed25519-dalek`) valida firma Ed25519, formato, tamaño máximo (16 KB), rechazo de enlaces simbólicos, `issued_at`, expiración opcional (`expires_at`) y ámbito de equipo (`device_scope`).
+2. **B. PIN privado de compilación (`DTV_TECH_PIN_HASH`):**
+   - Si no se ha inyectado `DTV_TECH_PIN_HASH` en compilación (ni definido un PIN local por equipo una vez autenticado), el acceso por PIN queda **deshabilitado por seguridad** (`UnlockError::PinDisabled`).
+   - Almacenado como `v1$<sal_hex_16B>$<hash_hex_32B>` con **20 000 rondas** de SHA-256 y comparación en tiempo constante (`security::constant_time_eq`).
+   - **Protección anti fuerza bruta:** 5 intentos fallidos consecutivos → bloqueo de **60 segundos**.
+3. **C. Cuenta autorizada de `dtvurquiza.com`:**
+   - Al iniciar sesión en *Ajustes → Cuenta Google / dtvurquiza.com* con una cuenta cuyo `role` en la tabla `dtv_users` sea `'owner'` o `'technician'`, **Taller DTV** se desbloquea automáticamente y se revoca al cerrar sesión.
 
 ```sql
+UPDATE dtv_users SET role = 'owner' WHERE email = 'propietario@dtvurquiza.com';
+-- o para un técnico autorizado:
 UPDATE dtv_users SET role = 'technician' WHERE email = 'tecnico@dtvurquiza.com';
 ```
 
----
+### Generar tus credenciales y secretos en 1 comando
 
-## 2. PIN de fábrica, cambio y configuración en compilación
-
-- **PIN de fábrica (taller):** **`246800`**
-- **Cómo se almacena:** formato `v1$<sal_hex_16B>$<hash_hex>`, endurecido con **20 000 rondas** de SHA-256 (`SHA256(h || salt || pin)` tras `SHA256(salt || pin)`) y comparado en tiempo constante (`security::constant_time_eq`). El PIN nunca se guarda ni se transmite en texto plano.
-- **Cómo cambiarlo desde la aplicación:**
-  1. Entra en **Taller DTV → Control Técnico Avanzado → PIN técnico**.
-  2. Introduce el PIN actual (solo obligatorio si entraste por PIN) y un nuevo PIN de **6 a 12 dígitos**.
-  3. Pulsa **Cambiar PIN**. Solo se guarda el nuevo hash con sal aleatoria en `settings.json` (`tech_pin_hash`), oculto al frontend mediante `public_settings()`.
-  4. Para volver al valor de fábrica de la compilación, pulsa **Restaurar PIN de fábrica**.
-- **Cómo fijar otro PIN en compilación / CI:** define la variable de entorno (o secreto de GitHub Actions) `DTV_TECH_PIN_HASH` con el hash `v1$<sal_hex_32chars>$<hash_hex_64chars>`. Puedes generarlo así:
+El repositorio incluye el script sin dependencias externas [`scripts/generate-dtv-tech-credentials.mjs`](https://github.com/DTV-Urquiza/dtv-care/blob/main/scripts/generate-dtv-tech-credentials.mjs) (Node.js ≥ 22):
 
 ```bash
-python3 - <<'EOF'
-import hashlib, os
-salt = os.urandom(16)
-pin = b"TU_NUEVO_PIN"
-h = hashlib.sha256(salt + pin).digest()
-for _ in range(20000):
-    h = hashlib.sha256(h + salt + pin).digest()
-print(f"v1${salt.hex()}${h.hex()}")
-EOF
+node scripts/generate-dtv-tech-credentials.mjs \
+  --pin TU_PIN_DE_6_A_12_DIGITOS \
+  --owner "DTV Urquiza S.L." \
+  --out ./dtv-secretos-locales
 ```
 
-### Protección anti fuerza bruta y anti-olvido
+El script genera:
+- `dtv-tech.key` → cópialo a la **raíz de tu pendrive USB** de taller.
+- `dtv-tech-private.pem` → **guárdalo fuera del repositorio** (nunca lo subas ni lo compartas; `.gitignore` bloquea `*.key`, `dtv-tech*.pem` y `.env.local`).
+- Imprime en consola los dos valores listos para pegar en **GitHub → Settings → Secrets and variables → Actions**:
+  - `DTV_TECH_PIN_HASH`
+  - `DTV_TECH_ED25519_PUBKEY`
 
-- **5 intentos fallidos consecutivos** → bloqueo temporal de **60 segundos** (incluso frente al PIN correcto).
-- **Sesión exclusivamente en memoria:** cerrar DTV Care cierra siempre el Modo Técnico.
-- **Auto-bloqueo por inactividad:** se desactiva automáticamente tras **30 minutos** sin interacción.
-- **Barra ámbar superior:** indica los minutos restantes y ofrece el botón **«Salir de Modo Técnico»**.
-- **Re-bloqueo automático de drivers críticos:** al salir, al expirar por inactividad o al arrancar la app, `technician_unlock_critical_drivers` vuelve a `false`.
-- **Autorización real en Rust:** todos los comandos `tech_*`, exclusiones, carpetas manuales del escudo, prueba EICAR, instalación de drivers críticos y exportación del informe completo validan `TechState::require()` en el backend.
+### Sesión segura en memoria
+
+- **Solo en memoria:** cerrar DTV Care cierra siempre el Perfil Técnico.
+- **Auto-bloqueo por inactividad:** 30 minutos.
+- **Barra ámbar superior:** `MODO TÉCNICO DTV URQUIZA · Auto-bloqueo en X min · <método> · Salir`.
+- **Re-bloqueo automático de drivers críticos:** al salir, expirar o reiniciar la app, `technician_unlock_critical_drivers` vuelve a `false`.
 
 ---
 
-## 3. Las 4 pestañas de «Taller DTV»
+## 2. Configurar Equipo del Cliente y Candado de Taller
 
-Al activarse el Perfil Técnico aparece en el menú lateral la sección **Taller DTV**:
+En **Taller DTV → Control Técnico Avanzado** dispones del panel **«Configurar Equipo del Cliente (Pre-entrega)»**:
+
+- **Ficha del equipo/orden:** alias o nombre del cliente, nº de orden de taller / referencia, fecha de entrega/revisión y **notas internas** (ocultas en el Perfil Cliente mediante `public_settings()`).
+- **Candado de Taller (`client_lock_protection`):** cuando está activo, el cliente puede revisar el estado y lanzar análisis, pero **no puede desactivar** el Piloto Automático, el Escudo en Tiempo Real, la protección USB ni las actualizaciones automáticas (ni desde la interfaz ni desde la bandeja del sistema; protegido en Rust con `apply_settings_guard()`). Aparece un aviso discreto: *«Protegido por configuración de taller DTV Urquiza»*.
+- **Frecuencia de mantenimiento automático:** `3`, `7`, `14` o `30` días.
+- **Exclusiones, carpetas vigiladas, desbloqueo temporal de drivers críticos, política de notificaciones y PIN local por equipo.**
+
+---
+
+## 3. Las 5 pestañas de «Taller DTV»
 
 ### 1. Inventario y Presupuesto
-- Fabricante y modelo del equipo, número de serie, placa base, fabricante/versión/fecha de BIOS, CPU y RAM total.
-- **Mapa exacto de ranuras de RAM:** ranuras totales, módulos instalados (capacidad, velocidad MHz, fabricante y part number) y **ranuras libres disponibles**.
-  - En **Windows:** consulta WMI en solo lectura (`Win32_ComputerSystem`, `Win32_BaseBoard`, `Win32_BIOS`, `Win32_PhysicalMemoryArray`, `Win32_PhysicalMemory`).
-  - En **Linux:** lee `/sys/class/dmi/id/*` y ofrece lectura opcional de ranuras y número de serie con `dmidecode` vía `pkexec`.
-- Botón **«Copiar ficha para presupuesto»** en texto plano listo para pegar en el parte de taller o presupuesto.
+- Fabricante, modelo, número de serie, placa base, BIOS, CPU y RAM total.
+- **Mapa exacto de ranuras de RAM** (WMI en Windows; `/sys/class/dmi/id/*` y `dmidecode` opcional vía `pkexec` en Linux).
+- **Auditoría de Firmware, Seguridad y Licencia:** TPM 2.0, Secure Boot, BitLocker / LUKS, estado de activación de Windows (sin mostrar claves), versión exacta del SO y *uptime*.
+- Botón **«Copiar ficha para presupuesto»**.
 
-### 2. Estabilidad y BSOD
-- **Windows (solo lectura):** índice de fiabilidad (`Win32_ReliabilityStabilityMetrics`), últimos fallos (`Win32_ReliabilityRecords`), pantallazos azules (`BugCheck` / `WER-SystemErrorReporting`, ID `1001`) y apagados inesperados (`Kernel-Power`, ID `41`) de los últimos 30 días, además del listado de `.dmp` en `C:\Windows\Minidump` (nombre, fecha y tamaño).
-- **Linux:** últimos 40 errores críticos de este arranque (`journalctl -p 3 -xb --no-pager -n 40`), resumen de arranque (`systemd-analyze`) y top 15 servicios más lentos (`systemd-analyze blame`).
-- **Impacto en Perfil Cliente:** si hay cierres inesperados en los últimos 14 días, el cliente ve únicamente una tarjeta en lenguaje llano (*«Tu ordenador sufrió cierres inesperados recientemente — Llámanos al 657 914 376 para revisarlo»*). Todo el detalle técnico vive en *Taller DTV*.
+### 2. Periféricos, Disco, Batería y Red Pro
+- **Batería y cargador eléctrico:** tasa real en vatios (**W / mW**), voltaje (**V**), ciclos, salud %, estado AC y diagnóstico automático (p. ej. cargador flojo si está en AC descargándose).
+- **Disco Pro:** benchmark secuencial seguro (128 MB, archivo temporal eliminado siempre) + **lectura aleatoria 4K (IOPS / MB/s)** + auto-test S.M.A.R.T. corto y lectura de log (`smartctl` / `nvme smart-log`).
+- **Red Pro:** Wi-Fi (SSID, señal %, banda/canal, velocidad de enlace), DNS, puertos TCP locales en escucha, **test de estabilidad y microcortes** (20 sondeos TCP midiendo latencia media, *jitter* y % de pérdida) y **test orientativo de descarga** cancelable en memoria contra `speed.cloudflare.com` (HTTPS estricto, sin redirecciones).
 
-### 3. Reparación y Pruebas de Banco
-Todas las acciones destructivas o intensivas piden confirmación explícita:
-- **Herramientas nativas del SO (Windows, elevación UAC puntual con script `.ps1` constante + `.json`):**
-  - `DISM /Online /Cleanup-Image /RestoreHealth` con salida en vivo en la consola técnica.
-  - `sfc /scannow` con salida en vivo en la consola técnica.
-  - `powercfg /batteryreport` guardado en `app_data_dir/reports/` con botón para abrirlo (confinado a esa carpeta).
-  - `mdsched.exe` para programar el Diagnóstico de Memoria de Windows al reiniciar.
-- **Herramientas nativas del SO (Linux):**
-  - `systemd-analyze blame` (top 15).
-  - `systemctl --failed --no-pager`.
-  - `nvme smart-log` sobre unidades NVMe (si `nvme-cli` está instalado; `pkexec` solo si faltan permisos).
-- **Benchmark seguro de disco (Rust puro):** escribe y lee un archivo temporal de **128 MB** en bloques de 4 MB dentro de `app_data_dir/bench-tmp/` (con `O_DIRECT` / `FILE_FLAG_NO_BUFFERING` cuando el sistema lo permite y `POSIX_FADV_DONTNEED` como respaldo), clasifica la velocidad (HDD moribundo / saturado / SSD SATA / NVMe) y **borra siempre el archivo al terminar**.
-- **Auto-test S.M.A.R.T. corto:** valida la ruta del disco contra `security::is_valid_block_device`, lanza `smartctl -t short -- <dev>` y permite consultar el progreso y el último resultado.
-- **Test de Estrés Térmico controlado (60 s, Rust puro):** carga todos los hilos de CPU monitorizando sensores térmicos cada segundo. Por seguridad:
-  - No se inicia si no hay ningún sensor térmico disponible o si el equipo ya parte en **≥ 85 °C**.
-  - **Parada automática obligatoria si cualquier sensor supera 92 °C**, además del botón instantáneo **PARAR AHORA**.
-  - Limpieza garantizada de hilos mediante guard RAII (`BurnGuard`).
-- **Wi-Fi y red avanzada:** intensidad de señal (%), velocidad de enlace y estándar (`netsh wlan show interfaces` / `nmcli`), tiempos de resolución DNS y listado de puertos TCP locales en escucha (`netstat -ano` / `ss -ltnH`).
+### 3. Estabilidad, BSOD y Reparación SO
+- **Traductor inteligente de BSOD:** interpreta automáticamente 20 códigos de parada frecuentes (p. ej. `0x1A MEMORY_MANAGEMENT`, `0x116 VIDEO_TDR_FAILURE`, `0x7B INACCESSIBLE_BOOT_DEVICE`, `0xEF CRITICAL_PROCESS_DIED`) en diagnóstico práctico de taller.
+- **Minidumps (Windows)** y **`journalctl` / `systemd-analyze blame` (Linux)**.
+- **Auditor de persistencia (solo lectura):** tareas programadas activas del usuario (`Get-ScheduledTask` / `systemctl --user list-timers` / `crontab -l`) y servicios de terceros en ejecución.
+- **Reparación supervisada del SO:**
+  - Windows (UAC puntual con `.ps1` constante + `.json`): `DISM /RestoreHealth`, `sfc /scannow`, **`chkdsk C: /scan`** (online no destructivo), **limpieza de caché de Windows Update** (`SoftwareDistribution\Download`), **reparar pila de red** (`ipconfig /flushdns`, `netsh winsock reset`, `netsh int ip reset`), `powercfg /batteryreport` y `mdsched.exe`.
+  - Linux: `systemd-analyze blame`, `systemctl --failed`, `nvme smart-log` y recarga de red.
 
-### 4. Control Técnico Avanzado
-Reúne las opciones retiradas de *Ajustes* del cliente:
-- Controles granulares del Escudo en Tiempo Real, firmas ClamAV, mantenimiento semanal, bandeja, USB y notificaciones.
-- **Desbloqueo temporal de drivers críticos** (GPU, NVMe/SATA/RAID, BIOS/UEFI) protegido por doble barrera y re-bloqueo automático al salir.
-- Nombre del equipo y `Google OAuth Client ID` opcional.
-- Carpetas adicionales vigiladas y lista de exclusiones manuales.
-- Botón de actualización manual de firmas ClamAV, mantenimiento semanal forzado, **prueba EICAR**, licencia y restablecimiento de ajustes.
-- **Cambio y restauración de PIN técnico**.
-- **Exportar Informe Técnico Completo (`.txt`)**: incluye además del informe estándar el inventario, la estabilidad/BSOD y la red avanzada.
-- **Consola de logs crudos** (oculta completamente en Perfil Cliente).
+### 4. Banco de Pruebas (interactivo + estrés)
+Cada módulo guarda su estado (**Aprobado / Fallo / No probado**) y nota técnica para el informe final:
+1. **Pantalla (fullscreen):** 10 patrones (Rojo, Verde, Azul, Blanco, Negro, Grises 25 %/50 %/75 %, degradado de banding y cuadrícula de geometría); flechas/clic para avanzar y `Esc` para salir.
+2. **Teclado ISO-ES:** mapa completo incluyendo `Ñ`, `F1–F12`, flechas, bloque numérico y modificadores, con código en vivo y **alerta de tecla repetida/enganchada**.
+3. **Ratón y Touchpad:** botones izquierdo, derecho, central, laterales, scroll, lienzo de suavidad y **detector de doble clic fantasma (< 60 ms)**.
+4. **Audio Estéreo y Micrófono:** Web Audio API (*Solo Izquierdo*, *Solo Derecho*, *Estéreo*, *Barrido*) + vúmetro en vivo y **grabación/reproducción de 3 s en memoria** (sin escribir archivos).
+5. **Webcam:** selector de cámara, vista previa local, resolución real y FPS en vivo (libera el stream al cerrar).
+6. **Puertos USB en tiempo real:** escucha inserciones/extracciones vía backend Rust con nombre y hora.
+7. **CPU Stress + Detector de *Thermal Throttling*:** carga multinúcleo controlada de **30 o 60 s** en Rust puro con gráfica SVG en vivo (temperatura y frecuencia/uso), alerta si detecta throttling (> 85 °C con caída sostenida de frecuencia) y **corte de emergencia a 92 °C** (requiere sensores térmicos y no inicia si ya está ≥ 85 °C).
+8. **GPU Stress ligero (WebGL):** canvas WebGL de 30 s midiendo FPS medios, mínimos y estabilidad visual sin dependencias externas.
+9. **Test de RAM profundo (Rust puro):** selector `256 MB / 512 MB / 1 GB` limitado automáticamente a **máx. 40 % de la RAM libre**, 3 pasadas (`0x00/0xFF`, `0x55/0xAA`, PRNG) verificando 0 errores de bit.
+
+### 5. Control Técnico Avanzado
+Incluye *Configurar Equipo del Cliente*, exclusiones, carpetas vigiladas, desbloqueo temporal de drivers críticos, prueba EICAR, gestión de PIN local, exportación de informes y consola de logs crudos.
+
+---
+
+## 4. Hoja de Diagnóstico Imprimible (HTML/PDF) e Informe `.txt`
+
+Desde la cabecera de **Taller DTV** puedes pulsar **«Generar Hoja de Diagnóstico de Taller»**:
+- Exporta un **HTML auto-contenido listo para imprimir o guardar como PDF** con el logotipo de DTV Urquiza S.L. embebido en Base64, datos del cliente/orden, ranuras de RAM, tabla semáforo del Banco de Pruebas, batería/disco/temperaturas/firmware/BSOD y pie oficial (*Calle Urquiza, 3, Local 1, 41003, Sevilla · 657 914 376 · dtvurquiza.com*).
+- Opción **«Incluir notas internas»** desactivada por defecto al entregar la hoja al cliente.
+- Escapado HTML estricto (`escape_html`) anti-XSS en todos los campos dinámicos.
+- Se mantiene también la exportación clásica del informe técnico completo en `.txt`.

@@ -71,3 +71,18 @@ Corresponde al identificador `com.dtvurquiza.dtvcare`:
 **Eventos en vivo añadidos:** `realtime-shield-status`, `realtime-threat-detected`, `tray-shield-toggled` y `auth-state-changed`.
 
 **Configuración centralizada:** `branding.rs` / `branding.ts` contienen `DTV_API_BASE_URL`, el portal de vinculación y el Client ID de Google (`DTV_GOOGLE_CLIENT_ID` en compilación).
+
+---
+
+## Módulos y controles añadidos en v3.0.0
+
+| Módulo | Responsabilidad |
+| :--- | :--- |
+| `tech_mode.rs` | Perfil Técnico 100 % exclusivo del propietario: verificación `Ed25519` (`ed25519-dalek`) sobre `dtv-tech.key` con `DTV_TECH_ED25519_PUBKEY`, hash privado `DTV_TECH_PIN_HASH` (deshabilitado si no está configurado), roles `owner` / `technician`, bloqueo 5/60 s, auto-bloqueo 30 min y `TechState::require()`. |
+| `tech_diagnostics.rs` | Suite profunda sin drivers de kernel externos: estrés CPU (30/60 s) con detector de *Thermal Throttling* y corte a 92 °C, test RAM profundo (máx. 40 % libre, 3 pasadas), Disco Pro 4K IOPS + SMART log, batería eléctrica (W/V/ciclos/AC), auditoría TPM/Secure Boot/BitLocker/LUKS/licencia, traductor de 20 códigos BSOD, auditor de tareas/servicios, Red Pro (estabilidad/jitter + velocidad en memoria contra `speed.cloudflare.com`), monitor USB en vivo y generador de Hoja HTML/PDF con logotipo en Base64 y `escape_html` anti-XSS. |
+| `commands.rs` (`public_settings`, `apply_settings_guard`) | Oculta `tech_pin_hash` siempre e `internal_notes` fuera de Modo Técnico; impide desactivar Escudo, USB, Piloto Automático o auto-actualizaciones cuando `client_lock_protection` está activo. |
+| `src/views/HardwareBenchTab.tsx` | Banco de Pruebas interactivo (pantalla fullscreen, teclado ISO-ES, ratón/touchpad + doble clic fantasma, audio L/R/estéreo/barrido + micrófono 3 s en memoria, webcam FPS, USB en vivo y GPU WebGL 30 s). |
+
+**Eventos adicionales:** `tech-mode-changed`, `tech-console-line`, `tech-thermal-tick`, `tech-usb-event`.
+
+**Variables de compilación / GitHub Secrets:** `DTV_GOOGLE_CLIENT_ID`, `DTV_TECH_PIN_HASH`, `DTV_TECH_ED25519_PUBKEY`.

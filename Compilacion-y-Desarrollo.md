@@ -91,3 +91,18 @@ El repositorio incluye dos workflows en `.github/workflows/`:
 - **Pruebas:** `cargo test` cubre `realtime_shield`, `startup_manager`, `network_diag`, `auth` y la puntuación de seguridad.
 - **Paquete Fedora local:** `npm run tauri build -- --bundles rpm`.
 - **Workflows:** `CI` valida frontend y backend en cada *push*; `Release` publica instaladores al subir un tag `v*`.
+
+---
+
+## Novedades de compilación en v3.0.0
+
+- **Cero secretos ni PIN en el repositorio:** `dtv-care` compila sin ningún PIN por defecto. Para habilitar acceso exclusivo de taller en las builds oficiales, configura en **GitHub → Settings → Secrets and variables → Actions**:
+  - `DTV_GOOGLE_CLIENT_ID` — Client ID de Google OAuth (aplicación de escritorio).
+  - `DTV_TECH_PIN_HASH` — hash `v1$<sal_hex>$<hash_hex>` de tu PIN personal (si se omite, el acceso por PIN queda deshabilitado).
+  - `DTV_TECH_ED25519_PUBKEY` — clave pública Ed25519 en hex (64 caracteres) para validar la Llave USB `dtv-tech.key`.
+- **Script generador local:**
+  ```bash
+  node scripts/generate-dtv-tech-credentials.mjs --pin TU_PIN --owner "DTV Urquiza S.L." --out ./dtv-secretos-locales
+  ```
+- **Protección Git:** `.gitignore` excluye `*.key`, `dtv-tech-private.pem`, `dtv-tech*.pem`, `.env.local` y `.env.*.local`.
+- **Dependencia Rust adicional:** `ed25519-dalek = "2"` (pura Rust, cero C/drivers).
